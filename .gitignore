@@ -1,0 +1,14 @@
+.build/
+
+vulndb-snapshot/
+
+e2e/fleet/fleet
+e2e/naming/naming
+e2e/linetable/cmd/linetable/linetable
+
+*.test
+*.out
+*.prof
+
+.DS_Store
+.claude/settings.local.json

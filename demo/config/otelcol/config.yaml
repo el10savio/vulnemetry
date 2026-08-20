@@ -1,0 +1,40 @@
+receivers:
+  prometheus:
+    config:
+      global:
+        scrape_interval: 15s
+        scrape_timeout: 10s
+
+      scrape_configs:
+        - job_name: vulnexec
+          metrics_path: /vulnexec
+
+          static_configs:
+            - targets:
+                - checkout:8080
+                - cart:8080
+                - reporting:8080
+
+exporters:
+  otlp_http:
+    endpoint: http://collector:9090
+    encoding: json
+    compression: gzip
+    timeout: 30s
+    sending_queue:
+      num_consumers: 1
+
+service:
+  telemetry:
+    metrics:
+      readers:
+        - pull:
+            exporter:
+              prometheus:
+                host: 0.0.0.0
+                port: 8888
+
+  pipelines:
+    metrics:
+      receivers: [prometheus]
+      exporters: [otlp_http]

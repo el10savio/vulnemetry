@@ -1,0 +1,34 @@
+version: "2"
+
+linters:
+  default: none
+  enable:
+    - errcheck
+    - govet
+    - staticcheck
+    - errorlint
+    - perfsprint
+
+  settings:
+    staticcheck:
+      checks:
+        - all
+        - -ST1000
+        - -ST1003
+        - -ST1020
+        - -ST1021
+        - -ST1022
+    errcheck:
+      exclude-functions:
+        - (*github.com/el10savio/vulnemetry/vulncollector/lib.Collector).Close
+
+  exclusions:
+    rules:
+      - path: _test\.go
+        linters:
+          - staticcheck
+          - perfsprint
+
+formatters:
+  enable:
+    - gofmt

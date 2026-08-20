@@ -1,0 +1,481 @@
+{
+ "resourceMetrics": [
+  {
+   "resource": {
+    "attributes": [
+     {
+      "key": "service.name",
+      "value": {
+       "stringValue": "vulnexec"
+      }
+     },
+     {
+      "key": "server.address",
+      "value": {
+       "stringValue": "host.docker.internal"
+      }
+     },
+     {
+      "key": "service.instance.id",
+      "value": {
+       "stringValue": "host.docker.internal:14318"
+      }
+     },
+     {
+      "key": "server.port",
+      "value": {
+       "stringValue": "14318"
+      }
+     },
+     {
+      "key": "url.scheme",
+      "value": {
+       "stringValue": "http"
+      }
+     }
+    ]
+   },
+   "scopeMetrics": [
+    {
+     "scope": {
+      "name": "github.com/open-telemetry/opentelemetry-collector-contrib/receiver/prometheusreceiver",
+      "version": "0.158.0"
+     },
+     "metrics": [
+      {
+       "name": "scrape_samples_post_metric_relabeling",
+       "description": "The number of samples remaining after metric relabeling was applied",
+       "gauge": {
+        "dataPoints": [
+         {
+          "timeUnixNano": "1787152000525000000",
+          "asDouble": 372
+         }
+        ]
+       },
+       "metadata": [
+        {
+         "key": "prometheus.type",
+         "value": {
+          "stringValue": "gauge"
+         }
+        }
+       ]
+      },
+      {
+       "name": "scrape_series_added",
+       "description": "The approximate number of new series in this scrape",
+       "gauge": {
+        "dataPoints": [
+         {
+          "timeUnixNano": "1787152000525000000",
+          "asDouble": 6
+         }
+        ]
+       },
+       "metadata": [
+        {
+         "key": "prometheus.type",
+         "value": {
+          "stringValue": "gauge"
+         }
+        }
+       ]
+      },
+      {
+       "name": "vulnexec_producer_info",
+       "description": "Identity of the producing process. boot_id changes on restart, which is how cumulative counters returning to zero is told from counters going down. cpu_profiling is false when only the goroutine observer is running, which means this process sees less than one where it is true.",
+       "gauge": {
+        "dataPoints": [
+         {
+          "attributes": [
+           {
+            "key": "boot_id",
+            "value": {
+             "stringValue": "d675e8139a1f248b"
+            }
+           },
+           {
+            "key": "cpu_profiling",
+            "value": {
+             "stringValue": "true"
+            }
+           },
+           {
+            "key": "goarch",
+            "value": {
+             "stringValue": "arm64"
+            }
+           },
+           {
+            "key": "goos",
+            "value": {
+             "stringValue": "darwin"
+            }
+           },
+           {
+            "key": "replica",
+            "value": {
+             "stringValue": "Mac"
+            }
+           },
+           {
+            "key": "service",
+            "value": {
+             "stringValue": "gate"
+            }
+           }
+          ],
+          "timeUnixNano": "1787152000525000000",
+          "asDouble": 1
+         }
+        ]
+       },
+       "metadata": [
+        {
+         "key": "prometheus.type",
+         "value": {
+          "stringValue": "gauge"
+         }
+        }
+       ]
+      },
+      {
+       "name": "up",
+       "description": "The scraping was successful",
+       "gauge": {
+        "dataPoints": [
+         {
+          "timeUnixNano": "1787152000525000000",
+          "asDouble": 1
+         }
+        ]
+       },
+       "metadata": [
+        {
+         "key": "prometheus.type",
+         "value": {
+          "stringValue": "gauge"
+         }
+        }
+       ]
+      },
+      {
+       "name": "scrape_duration_seconds",
+       "description": "Duration of the scrape",
+       "unit": "s",
+       "gauge": {
+        "dataPoints": [
+         {
+          "timeUnixNano": "1787152000525000000",
+          "asDouble": 0.006907959
+         }
+        ]
+       },
+       "metadata": [
+        {
+         "key": "prometheus.type",
+         "value": {
+          "stringValue": "gauge"
+         }
+        }
+       ]
+      },
+      {
+       "name": "vulnexec_frame_samples_total",
+       "description": "Observed weight for this function, cumulative for the process lifetime. Never sum across observer.",
+       "sum": {
+        "dataPoints": [
+         {
+          "attributes": [
+           {
+            "key": "module",
+            "value": {
+             "stringValue": "github.com/el10savio/vulnemetry"
+            }
+           },
+           {
+            "key": "observer",
+            "value": {
+             "stringValue": "cpu"
+            }
+           },
+           {
+            "key": "package",
+            "value": {
+             "stringValue": "github.com/el10savio/vulnemetry/vulnprofiler"
+            }
+           },
+           {
+            "key": "symbol",
+            "value": {
+             "stringValue": "github.com/el10savio/vulnemetry/vulnprofiler.Collector.Collect"
+            }
+           },
+           {
+            "key": "version",
+            "value": {
+             "stringValue": "(devel)"
+            }
+           }
+          ],
+          "timeUnixNano": "1787152000525000000",
+          "asDouble": 1
+         },
+         {
+          "attributes": [
+           {
+            "key": "module",
+            "value": {
+             "stringValue": "github.com/el10savio/vulnemetry"
+            }
+           },
+           {
+            "key": "observer",
+            "value": {
+             "stringValue": "goroutine"
+            }
+           },
+           {
+            "key": "package",
+            "value": {
+             "stringValue": "github.com/el10savio/vulnemetry/vulnprofiler"
+            }
+           },
+           {
+            "key": "symbol",
+            "value": {
+             "stringValue": "github.com/el10savio/vulnemetry/vulnprofiler.Producer.CaptureOnce"
+            }
+           },
+           {
+            "key": "version",
+            "value": {
+             "stringValue": "(devel)"
+            }
+           }
+          ],
+          "timeUnixNano": "1787152000525000000",
+          "asDouble": 232
+         },
+         {
+          "attributes": [
+           {
+            "key": "module",
+            "value": {
+             "stringValue": "github.com/el10savio/vulnemetry"
+            }
+           },
+           {
+            "key": "observer",
+            "value": {
+             "stringValue": "goroutine"
+            }
+           },
+           {
+            "key": "package",
+            "value": {
+             "stringValue": "github.com/el10savio/vulnemetry/vulnprofiler"
+            }
+           },
+           {
+            "key": "symbol",
+            "value": {
+             "stringValue": "github.com/el10savio/vulnemetry/vulnprofiler.Producer.Run"
+            }
+           },
+           {
+            "key": "version",
+            "value": {
+             "stringValue": "(devel)"
+            }
+           }
+          ],
+          "timeUnixNano": "1787152000525000000",
+          "asDouble": 232
+         }
+        ],
+        "aggregationTemporality": 2,
+        "isMonotonic": true
+       },
+       "metadata": [
+        {
+         "key": "prometheus.type",
+         "value": {
+          "stringValue": "counter"
+         }
+        }
+       ]
+      },
+      {
+       "name": "vulnexec_frame_windows_total",
+       "description": "Windows in which this function was observed executing, cumulative for the process lifetime.",
+       "sum": {
+        "dataPoints": [
+         {
+          "attributes": [
+           {
+            "key": "module",
+            "value": {
+             "stringValue": "github.com/el10savio/vulnemetry"
+            }
+           },
+           {
+            "key": "observer",
+            "value": {
+             "stringValue": "cpu"
+            }
+           },
+           {
+            "key": "package",
+            "value": {
+             "stringValue": "github.com/el10savio/vulnemetry/vulnprofiler"
+            }
+           },
+           {
+            "key": "symbol",
+            "value": {
+             "stringValue": "github.com/el10savio/vulnemetry/vulnprofiler.Collector.Collect"
+            }
+           },
+           {
+            "key": "version",
+            "value": {
+             "stringValue": "(devel)"
+            }
+           }
+          ],
+          "timeUnixNano": "1787152000525000000",
+          "asDouble": 1
+         },
+         {
+          "attributes": [
+           {
+            "key": "module",
+            "value": {
+             "stringValue": "github.com/el10savio/vulnemetry"
+            }
+           },
+           {
+            "key": "observer",
+            "value": {
+             "stringValue": "goroutine"
+            }
+           },
+           {
+            "key": "package",
+            "value": {
+             "stringValue": "github.com/el10savio/vulnemetry/vulnprofiler"
+            }
+           },
+           {
+            "key": "symbol",
+            "value": {
+             "stringValue": "github.com/el10savio/vulnemetry/vulnprofiler.Producer.CaptureOnce"
+            }
+           },
+           {
+            "key": "version",
+            "value": {
+             "stringValue": "(devel)"
+            }
+           }
+          ],
+          "timeUnixNano": "1787152000525000000",
+          "asDouble": 116
+         },
+         {
+          "attributes": [
+           {
+            "key": "module",
+            "value": {
+             "stringValue": "github.com/el10savio/vulnemetry"
+            }
+           },
+           {
+            "key": "observer",
+            "value": {
+             "stringValue": "goroutine"
+            }
+           },
+           {
+            "key": "package",
+            "value": {
+             "stringValue": "github.com/el10savio/vulnemetry/vulnprofiler"
+            }
+           },
+           {
+            "key": "symbol",
+            "value": {
+             "stringValue": "github.com/el10savio/vulnemetry/vulnprofiler.Producer.Run"
+            }
+           },
+           {
+            "key": "version",
+            "value": {
+             "stringValue": "(devel)"
+            }
+           }
+          ],
+          "timeUnixNano": "1787152000525000000",
+          "asDouble": 116
+         }
+        ],
+        "aggregationTemporality": 2,
+        "isMonotonic": true
+       },
+       "metadata": [
+        {
+         "key": "prometheus.type",
+         "value": {
+          "stringValue": "counter"
+         }
+        }
+       ]
+      },
+      {
+       "name": "vulnexec_window_seconds",
+       "description": "Length of one observation window in seconds.",
+       "gauge": {
+        "dataPoints": [
+         {
+          "timeUnixNano": "1787152000525000000",
+          "asDouble": 2
+         }
+        ]
+       },
+       "metadata": [
+        {
+         "key": "prometheus.type",
+         "value": {
+          "stringValue": "gauge"
+         }
+        }
+       ]
+      },
+      {
+       "name": "scrape_samples_scraped",
+       "description": "The number of samples the target exposed",
+       "gauge": {
+        "dataPoints": [
+         {
+          "timeUnixNano": "1787152000525000000",
+          "asDouble": 372
+         }
+        ]
+       },
+       "metadata": [
+        {
+         "key": "prometheus.type",
+         "value": {
+          "stringValue": "gauge"
+         }
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

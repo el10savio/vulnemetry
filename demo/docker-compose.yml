@@ -1,0 +1,136 @@
+name: vulnemetry
+
+x-fleet: &fleet
+  pull_policy: never
+  restart: unless-stopped
+  environment: &fleet-env
+    PROFILE_WINDOW: ${PROFILE_WINDOW:-10s}
+    PROFILE_SNAPSHOT_INTERVAL: ${PROFILE_SNAPSHOT_INTERVAL:-1s}
+
+services:
+  vulndb:
+    image: postgres:16-alpine
+    container_name: vulndb
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: vulnemetry
+      POSTGRES_PASSWORD: vulnemetry
+      POSTGRES_DB: vulndb
+    ports:
+      - "5432:5432"
+    volumes:
+      - vulndb-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U vulnemetry -d vulndb"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  collector:
+    image: vulnemetry-collector:local
+    container_name: collector
+    pull_policy: never
+    restart: unless-stopped
+    environment:
+      SERIES_TTL: ${SERIES_TTL:-5m}
+      PG_DSN: ${PG_DSN-postgres://vulnemetry:vulnemetry@vulndb:5432/vulndb?sslmode=disable}
+      VULNDB_REFRESH: ${VULNDB_REFRESH-6h}
+    ports:
+      - "9091:9090"
+    depends_on:
+      vulndb:
+        condition: service_healthy
+
+  otelcol:
+    image: otel/opentelemetry-collector-contrib:0.158.0
+    container_name: otelcol
+    restart: unless-stopped
+    command: ["--config=/etc/otelcol/config.yaml"]
+    volumes:
+      - ./config/otelcol/config.yaml:/etc/otelcol/config.yaml:ro
+    expose:
+      - "8888"
+    depends_on: [collector]
+
+  checkout:
+    <<: *fleet
+    image: vulnemetry-checkout:local
+    deploy:
+      replicas: 1
+    ports:
+      - "8081:8080"
+    environment:
+      <<: *fleet-env
+      SERVICE_NAME: checkout
+
+  cart:
+    <<: *fleet
+    image: vulnemetry-cart:local
+    deploy:
+      replicas: 1
+    ports:
+      - "8082:8080"
+    environment:
+      <<: *fleet-env
+      SERVICE_NAME: cart
+
+  reporting:
+    <<: *fleet
+    image: vulnemetry-reporting:local
+    deploy:
+      replicas: 1
+    ports:
+      - "8083:8080"
+    environment:
+      <<: *fleet-env
+      SERVICE_NAME: reporting-rare
+
+  loadgen:
+    image: vulnemetry-loadgen:local
+    profiles: ["load"]
+    pull_policy: never
+    restart: "no"
+    environment:
+      DURATION: ${DURATION:-0}
+      CHECKOUT_RPS: ${CHECKOUT_RPS:-1000}
+      CART_RPS: ${CART_RPS:-240}
+      REPORTING_RPS: ${REPORTING_RPS:-1/90s}
+    depends_on: [checkout, cart, reporting]
+
+  prometheus:
+    image: prom/prometheus:v2.55.1
+    container_name: prometheus
+    restart: unless-stopped
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.retention.time=${PROM_RETENTION:-15d}
+      - --storage.tsdb.retention.size=1GB
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./config/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./config/prometheus/rules:/etc/prometheus/rules:ro
+      - prometheus-data:/prometheus
+    depends_on:
+      - collector
+      - otelcol
+
+  grafana:
+    image: grafana/grafana:11.3.0
+    container_name: grafana
+    environment:
+      GF_SECURITY_ADMIN_USER: admin
+      GF_SECURITY_ADMIN_PASSWORD: admin
+      GF_USERS_ALLOW_SIGN_UP: "false"
+    volumes:
+      - ./config/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./config/grafana/dashboards:/var/lib/grafana/dashboards:ro
+      - grafana-data:/var/lib/grafana
+    ports:
+      - "3000:3000"
+    depends_on: [prometheus]
+
+volumes:
+  vulndb-data:
+  grafana-data:
+  prometheus-data:

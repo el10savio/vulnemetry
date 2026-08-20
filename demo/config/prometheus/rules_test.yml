@@ -1,0 +1,82 @@
+rule_files:
+  - rules/vulnexec.yml
+
+evaluation_interval: 30s
+
+tests:
+  - interval: 15s
+    name: two collectors reporting one finding is one row
+    input_series:
+      - series: 'vulnexec_hits_total{instance="10.0.0.1:9090",service="checkout",replica="checkout-a",osv_id="GO-2021-0113",symbol="golang.org/x/text/language.Parse",package="golang.org/x/text/language",module="golang.org/x/text",version="0.3.6",severity="HIGH",match_kind="symbol",observer="cpu"}'
+        values: '7 7 7 7 7'
+      - series: 'vulnexec_hits_total{instance="10.0.0.2:9090",service="checkout",replica="checkout-a",osv_id="GO-2021-0113",symbol="golang.org/x/text/language.Parse",package="golang.org/x/text/language",module="golang.org/x/text",version="0.3.6",severity="HIGH",match_kind="symbol",observer="cpu"}'
+        values: '7 7 7 7 7'
+    promql_expr_test:
+      - expr: vulnexec:hits:fleet
+        eval_time: 1m
+        exp_samples:
+          - labels: 'vulnexec:hits:fleet{service="checkout",replica="checkout-a",osv_id="GO-2021-0113",symbol="golang.org/x/text/language.Parse",package="golang.org/x/text/language",module="golang.org/x/text",version="0.3.6",severity="HIGH",match_kind="symbol",observer="cpu"}'
+            value: 7
+
+  - interval: 15s
+    name: observed weight is never summed across observers
+    input_series:
+      - series: 'vulnexec_samples_total{instance="10.0.0.1:9090",service="cart",replica="cart-a",osv_id="GO-2020-0036",symbol="gopkg.in/yaml.v2.Unmarshal",package="gopkg.in/yaml.v2",module="gopkg.in/yaml.v2",version="2.2.2",severity="MODERATE",match_kind="symbol",observer="cpu"}'
+        values: '26 26 26 26 26'
+      - series: 'vulnexec_samples_total{instance="10.0.0.1:9090",service="cart",replica="cart-a",osv_id="GO-2020-0036",symbol="gopkg.in/yaml.v2.Unmarshal",package="gopkg.in/yaml.v2",module="gopkg.in/yaml.v2",version="2.2.2",severity="MODERATE",match_kind="symbol",observer="goroutine"}'
+        values: '1485 1485 1485 1485 1485'
+    promql_expr_test:
+      - expr: vulnexec:samples:by_vulnerability_observer
+        eval_time: 1m
+        exp_samples:
+          - labels: 'vulnexec:samples:by_vulnerability_observer{match_kind="symbol",osv_id="GO-2020-0036",observer="cpu"}'
+            value: 26
+          - labels: 'vulnexec:samples:by_vulnerability_observer{match_kind="symbol",osv_id="GO-2020-0036",observer="goroutine"}'
+            value: 1485
+
+  - interval: 15s
+    name: blast radius counts services and not rows
+    input_series:
+      - series: 'vulnexec_hits_total{instance="10.0.0.1:9090",service="checkout",replica="a",osv_id="GO-2021-0113",symbol="golang.org/x/text/language.Parse",package="p",module="m",version="1",severity="HIGH",match_kind="symbol",observer="cpu"}'
+        values: '1 1 1 1 1'
+      - series: 'vulnexec_hits_total{instance="10.0.0.1:9090",service="checkout",replica="a",osv_id="GO-2021-0113",symbol="golang.org/x/text/language.MatchStrings",package="p",module="m",version="1",severity="HIGH",match_kind="symbol",observer="cpu"}'
+        values: '1 1 1 1 1'
+      - series: 'vulnexec_hits_total{instance="10.0.0.1:9090",service="cart",replica="b",osv_id="GO-2021-0113",symbol="golang.org/x/text/language.Parse",package="p",module="m",version="1",severity="HIGH",match_kind="symbol",observer="cpu"}'
+        values: '1 1 1 1 1'
+      - series: 'vulnexec_hits_total{instance="10.0.0.1:9090",service="reporting",replica="c",osv_id="GO-2021-0113",symbol="golang.org/x/text/language.Parse",package="p",module="m",version="1",severity="HIGH",match_kind="symbol",observer="goroutine"}'
+        values: '1 1 1 1 1'
+    promql_expr_test:
+      - expr: vulnexec:vulnerabilities:spread_by_osv
+        eval_time: 1m
+        exp_samples:
+          - labels: 'vulnexec:vulnerabilities:spread_by_osv{match_kind="symbol",osv_id="GO-2021-0113",severity="HIGH"}'
+            value: 3
+
+  - interval: 15s
+    name: package-level evidence never inflates the symbol-level count
+    input_series:
+      - series: 'vulnexec_hits_total{instance="10.0.0.1:9090",service="checkout",replica="a",osv_id="GO-2021-0113",symbol="s1",package="p",module="m",version="1",severity="HIGH",match_kind="symbol",observer="cpu"}'
+        values: '1 1 1 1 1'
+      - series: 'vulnexec_hits_total{instance="10.0.0.1:9090",service="cart",replica="b",osv_id="GO-2021-0113",symbol="s2",package="p",module="m",version="1",severity="HIGH",match_kind="package",observer="cpu"}'
+        values: '1 1 1 1 1'
+    promql_expr_test:
+      - expr: vulnexec:vulnerabilities:spread_by_osv
+        eval_time: 1m
+        exp_samples:
+          - labels: 'vulnexec:vulnerabilities:spread_by_osv{match_kind="symbol",osv_id="GO-2021-0113",severity="HIGH"}'
+            value: 1
+          - labels: 'vulnexec:vulnerabilities:spread_by_osv{match_kind="package",osv_id="GO-2021-0113",severity="HIGH"}'
+            value: 1
+
+  - interval: 15s
+    name: distinct vulnerabilities by severity counts vulnerabilities
+    input_series:
+      - series: 'vulnexec_hits_total{instance="10.0.0.1:9090",service="checkout",replica="a",osv_id="GO-2021-0113",symbol="s1",package="p",module="m",version="1",severity="HIGH",match_kind="symbol",observer="cpu"}'
+        values: '1 1 1 1 1'
+      - series: 'vulnexec_hits_total{instance="10.0.0.1:9090",service="cart",replica="b",osv_id="GO-2021-0113",symbol="s2",package="p",module="m",version="1",severity="HIGH",match_kind="symbol",observer="cpu"}'
+        values: '1 1 1 1 1'
+      - series: 'vulnexec_hits_total{instance="10.0.0.1:9090",service="cart",replica="b",osv_id="GO-2022-1059",symbol="s3",package="p",module="m",version="1",severity="HIGH",match_kind="symbol",observer="cpu"}'
+        values: '1 1 1 1 1'
+      - series: 'vulnexec_hits_total{instance="10.0.0.1:9090",service="cart",replica="b",osv_id="GO-2020-0036",symbol="s4",package="p",module="m",version="1",severity="MODERATE",match_kind="symbol",observer="cpu"}'
+        values: '1 1 1 1 1'
+    promql_expr_test:

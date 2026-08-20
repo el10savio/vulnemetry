@@ -1,0 +1,93 @@
+name: e2e
+
+on:
+  schedule:
+    - cron: "0 3 * * *"
+  workflow_dispatch:
+    inputs:
+      duration:
+        description: "How long to drive the fleet"
+        default: "2m"
+      checkout_rps:
+        description: "checkout requests/sec"
+        default: "200"
+      cart_rps:
+        description: "cart requests/sec"
+        default: "50"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: e2e-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  GO_VERSION: "1.25.x"
+  CHECKOUT_RPS: ${{ inputs.checkout_rps || '200' }}
+  CART_RPS: ${{ inputs.cart_rps || '50' }}
+  E2E_DURATION: ${{ inputs.duration || '2m' }}
+
+jobs:
+  integration:
+    name: integration
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version: ${{ env.GO_VERSION }}
+          cache-dependency-path: "**/go.sum"
+
+      - name: Integration tests against a real Postgres
+        run: make test-integration
+
+      - name: Stack logs
+        if: failure()
+        run: docker compose -f demo/docker-compose.yml logs --no-color --tail=200
+
+      - name: Tear down
+        if: always()
+        run: make clean || true
+
+  e2e:
+    name: e2e
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version: ${{ env.GO_VERSION }}
+          cache-dependency-path: "**/go.sum"
+
+      - name: Full fleet end-to-end
+        run: make e2e
+
+      - name: Stack logs
+        if: failure()
+        run: docker compose -f demo/docker-compose.yml logs --no-color --tail=200
+
+      - name: Tear down
+        if: always()
+        run: make clean || true
+
+  naming:
+    name: naming oracle
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version: ${{ env.GO_VERSION }}
+          cache-dependency-path: "**/go.sum"
+
+      # Downloads and runs govulncheck as an oracle, so it needs the network and
+      # is slower and more brittle than a unit test. Kept out of the PR path.
+      - name: Symbol naming vs govulncheck
+        run: make test-naming

@@ -1,0 +1,55 @@
+[
+  {
+    "service": "checkout",
+    "role": "storefront",
+    "executed": [
+      {
+        "module": "golang.org/x/text",
+        "version": "v0.3.6",
+        "advisories": ["GO-2021-0113"],
+        "reason": "locale negotiation on every order"
+      }
+    ],
+    "dormant": [
+      {
+        "module": "github.com/valyala/fasthttp",
+        "version": "v1.33.0",
+        "advisories": ["GO-2022-0355"],
+        "reason": "ops webhook, constructed but never fired; govulncheck calls it reachable"
+      }
+    ]
+  },
+  {
+    "service": "cart",
+    "role": "pricing",
+    "executed": [
+      {
+        "module": "gopkg.in/yaml.v2",
+        "version": "v2.2.2",
+        "advisories": ["GO-2020-0036", "GO-2021-0061", "GO-2022-0956"],
+        "reason": "merchandising rules re-parsed on every cart evaluation"
+      }
+    ],
+    "dormant": [
+      {
+        "module": "gopkg.in/yaml.v3",
+        "version": "v3.0.0-20210107192922-496545a6307b",
+        "advisories": ["GO-2022-0603"],
+        "reason": "legacy rules format, never parsed"
+      }
+    ]
+  },
+  {
+    "service": "reporting-rare",
+    "role": "analytics",
+    "rare": true,
+    "executed": [
+      {
+        "module": "github.com/tidwall/gjson",
+        "version": "v1.6.3",
+        "advisories": ["GO-2021-0054", "GO-2021-0059", "GO-2021-0265", "GO-2022-0957"],
+        "reason": "one fleet summary every 90s — far below the sampling floor"
+      }
+    ]
+  }
+]

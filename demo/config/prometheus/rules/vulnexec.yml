@@ -1,0 +1,116 @@
+# The counting semantics, as rules rather than as prose — replacing a README
+# paragraph and sixteen copy-pasted dashboard subqueries.
+#
+# TIER 1 IS THE CROSS-COLLECTOR DEDUPLICATION. One producer may be read by more
+# than one collector, and each reports the SAME cumulative counters, arriving as
+# separate series told apart only by `instance`. Collapsing them with `sum` would
+# multiply every number by however many collectors happened to read that producer
+# — silently, and only in deployments that scaled. `max` is therefore the
+# deduplication, and it is not a stylistic choice: it cost a full end-to-end run
+# to find.
+#
+# TIER 2 IS THE PUBLISHED SEMANTICS. Distinct-based metrics are sampling-robust —
+# a vulnerability either got observed or it did not — so they may union both
+# observers freely. Weight-based metrics are observer-dependent and their units
+# are INCOMPARABLE, CPU time against wall-clock occupancy. The rule NAME is where
+# that stops being a comment: any rule aggregating observed weight carries
+# `observer` in its `by` clause and says so in its name, and a Go test fails the
+# build if one ever does not.
+#
+# Distinct vulnerabilities by severity is the headline number, and blast radius — how
+# many distinct SERVICES a vulnerability is live in — is arguably the one that matters
+# most, since "live in 40 services" beats any raw count.
+#
+# TIER 3 IS THE ALERT THAT REPLACES A REFUSAL. The collector used to read the
+# producers itself, so a configuration naming none of them could be rejected
+# before it started. It reads nobody now, so there is no configuration to reject
+# and no moment at which to reject it: a collector nobody exports to serves both
+# probes, publishes an empty fleet table, and is indistinguishable from a fleet
+# with nothing vulnerable executing. That check lives here and nowhere else, and
+# it fires on the pipeline rather than on any one part, because every way it
+# breaks ends the same — the reader died, its config is bad, the network closed,
+# or the ingest port stopped listening. All of them stop the clock, and none make
+# the collector look unwell.
+#
+# WHAT THESE ARE NOT FOR: `rate()`. A max over a set of monotonic counters is
+# monotonic only while the set membership holds, so a collector joining or leaving
+# can dent a recorded series in a way a counter reset does not describe.
+#
+# match_kind is carried through EVERY rule at every level, so the dashboard
+# variable still selects on the output. It must never be aggregated away: a
+# package-level row is materially weaker evidence than a symbol-level one, and
+# collapsing them would overstate the headline number.
+
+groups:
+  - name: vulnexec_fleet
+    interval: 30s
+    rules:
+      - record: vulnexec:hits:fleet
+        expr: |
+          max by (service, replica, osv_id, symbol, package, module, version, severity, match_kind, observer) (
+            vulnexec_hits_total
+          )
+
+      - record: vulnexec:samples:fleet
+        expr: |
+          max by (service, replica, osv_id, symbol, package, module, version, severity, match_kind, observer) (
+            vulnexec_samples_total
+          )
+
+  - name: vulnexec_semantics
+    interval: 30s
+    rules:
+      - record: vulnexec:vulnerabilities:spread_by_osv
+        expr: |
+          count by (match_kind, osv_id, severity) (
+            count by (match_kind, osv_id, severity, service) (vulnexec:hits:fleet)
+          )
+
+      - record: vulnexec:samples:by_vulnerability_observer
+        expr: |
+          max by (match_kind, osv_id, observer) (vulnexec:samples:fleet)
+
+  - name: vulnexec_pipeline
+    interval: 30s
+    rules:
+      - alert: VulnexecNoExportsReceived
+        expr: |
+          time() - vulnexec_last_export_timestamp_seconds > 300
+          or vulnexec_last_export_timestamp_seconds == 0
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: "vulnemetry is reading nobody"
+          description: >-
+            No producer has exported to this collector for over 5 minutes, so the
+            fleet view is stale or empty and says nothing about what is running.
+            An empty table here means "the reader stopped", not "nothing
+            vulnerable is executing". Check the reader first — otelcol_exporter_queue_size
+            and otelcol_receiver_failed_metric_points — then the collector's ingest port.
+
+      - alert: VulnexecIndexUnreadable
+        expr: vulnexec_vulndb_readable == 0
+        for: 5m
+        labels:
+          severity: critical
+        annotations:
+          summary: "vulnemetry cannot read its vulnerability index"
+          description: >-
+            The collector is reading producers but cannot reach the index, so hits are
+            matched against whatever was loaded last and an empty fleet table has
+            stopped being evidence the fleet is clean. The entry and freshness gauges
+            hold their last values rather than falling, which is why this series exists
+            and why they cannot be alerted on instead.
+
+      - alert: VulnexecProducersUnreachable
+        expr: vulnexec_producers_reporting == 0
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "no producer is reporting to vulnemetry"
+          description: >-
+            Exports are arriving but none carried a producer snapshot, so either
+            every scrape is failing or the targets are not producers. Distinguish
+            with vulnexec_target_read_failures_total.

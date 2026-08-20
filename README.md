@@ -1,7 +1,5 @@
 # vulnemetry
 
-**Which known-vulnerable functions are actually executing in production right now.**
-
 Currently, most Go programs have vulnerabilities scanned at regular intervals of time, or even have their images scanned in production. Govulncheck allows you to find out which function you are using, coupled with which package has a vulnerability, but there is no way to find this out for a live, running system in production.
 
 This project aims to convert vulnerability scanning from a discrete process to a continuous observability system, which allows you to scan any Go program in your cluster. By importing a library to leverage the Go profiler continuously running to generate, let's say, the code that is actually executing, and then matching it against the vulnerability database, running as a collector that continuously updates itself at the cadence vulnerabilities are found. 

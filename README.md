@@ -1,10 +1,8 @@
 # vulnemetry
 
-Currently, most Go programs have vulnerabilities scanned at regular intervals of time, or even have their images scanned in production. Govulncheck allows you to find out which function you are using, coupled with which package has a vulnerability, but there is no way to find this out for a live, running system in production.
+Currently, most Go programs have vulnerabilities scanned in CI, or even have their images scanned in production. GoVulncheck allows you to find out which function you are using, coupled with which package has a vulnerability, but there is no way to find this out for a live, running system in production.
 
-This project aims to convert vulnerability scanning from a discrete process to a continuous observability system, which allows you to scan any Go program in your cluster. By importing a library to leverage the Go profiler continuously running to generate, let's say, the code that is actually executing, and then matching it against the vulnerability database, running as a collector that continuously updates itself at the cadence vulnerabilities are found. 
-
-Which gives you both code that is vulnerable and the fact that it is executing right now. That then gives you a set of metrics in a Prometheus native fashion, which you can then create alerting and visibility for.
+This project aims to convert vulnerability scanning from a discrete process to a continuous observability system, which allows you to scan any Go service in your cluster. By importing a library to report the code executing, and then matching it against the vulnerability database that continuously updates itself at the cadence vulnerabilities are found. This gives you both code that is vulnerable and the fact that it is executing right now. As set of metrics in a Prometheus native fashion, which you can then create alerting and visibility for.
 
 **NOTE [EXPERIMENTAL]** This is still an experimental project aimed at showcasing the feasibility of this aspect and is not to be used in production applications yet, since there is much future work to be researched and implemented.
 

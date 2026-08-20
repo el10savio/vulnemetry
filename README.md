@@ -21,7 +21,7 @@ Grafana at [localhost:3000](http://localhost:3000) (admin/admin) showcases obser
 ### Applying it to your own code
 
 ```go
-        p, err := vulnprofiler.New(vulnprofiler.Config{
+    vprofiler, err := vulnprofiler.New(vulnprofiler.Config{
 		Service: "checkout",
 		Window:  10 * time.Second,
 	})
@@ -29,10 +29,10 @@ Grafana at [localhost:3000](http://localhost:3000) (admin/admin) showcases obser
 		log.Fatal(err)
 	}
 
-	go p.Run(ctx)
+	go vprofiler.Run(ctx)
 
 	mux := http.NewServeMux()
-	mux.Handle("GET /vulnexec", p.Handler())
+	mux.Handle("GET /vulnexec", vprofiler.Handler())
 ```
 
 
